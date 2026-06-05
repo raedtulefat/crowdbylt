@@ -1,0 +1,193 @@
+<main class="crowdbylt-admin-integration">
+  <h1>CrowdBylt Settings</h1>
+
+  <% if notice.present? %>
+    <p role="status"><%= notice %></p>
+  <% end %>
+  <% if alert.present? %>
+    <p role="alert"><%= alert %></p>
+  <% end %>
+
+  <section class="crowdbylt-settings-panel crowdbylt-settings-steps">
+    <h2>Connect to PiCommand</h2>
+    <ol>
+      <li>Open PiCommand and select the generated app that should build these CrowdBylt cards.</li>
+      <li>Open the CrowdBylt settings tab in PiCommand and follow the PiCommand-side steps there.</li>
+      <li>Use the PiCommand-reachable CrowdBylt URL as PiCommand's API sender/base URL: <strong><%= @pi_command_sender_url.presence || "set CROWDBYLT_PROJECT_URL" %></strong>.</li>
+      <li>Use the same callback secret in PiCommand that this CrowdBylt host reads from <strong>CROWDBYLT_CALLBACK_SECRET</strong>.</li>
+      <li>Copy PiCommand's generated endpoint and API key into this CrowdBylt host environment, then restart the host app.</li>
+      <li>Return here and run the connection test before clicking Byld it on a card.</li>
+    </ol>
+    <p><strong>Browser URL:</strong> <%= @browser_url %></p>
+    <p><strong>PiCommand sender URL:</strong> <%= @pi_command_sender_url %></p>
+    <p><%= @pi_command_sender_note %></p>
+  </section>
+
+  <section id="crowdbylt-env-settings" class="crowdbylt-settings-panel">
+    <h2>Required CrowdBylt host settings</h2>
+    <dl class="crowdbylt-settings-grid">
+      <dt>PiCommand base URL</dt>
+      <dd><%= @configuration_status.fetch(:pi_command_base_url) || "Missing CROWDBYLT_PI_COMMAND_BASE_URL" %></dd>
+      <dt>PiCommand endpoint token</dt>
+      <dd><%= @configuration_status.fetch(:pi_command_endpoint_token) || "Missing CROWDBYLT_PI_COMMAND_ENDPOINT_TOKEN" %></dd>
+      <dt>PiCommand API key</dt>
+      <dd><%= @configuration_status.fetch(:pi_command_api_key) ? "Configured" : "Missing CROWDBYLT_PI_COMMAND_API_KEY" %></dd>
+      <dt>Callback secret</dt>
+      <dd><%= @configuration_status.fetch(:callback_secret) ? "Configured" : "Missing CROWDBYLT_CALLBACK_SECRET" %></dd>
+    </dl>
+
+    <%= button_to "Test PiCommand Connection",
+                  admin_test_ai_agent_integration_path,
+                  method: :post %>
+  </section>
+
+  <section class="crowdbylt-settings-panel">
+    <h2>Save Rails environment values</h2>
+    <p>Copy the CrowdBylt URL into PiCommand, then save the PiCommand values back into this backend. Saved values write to the backend .env file and replace the same key when pressed again. Restart Rails after saving.</p>
+
+    <div class="crowdbylt-env-settings">
+      <div class="crowdbylt-env-setting">
+        <span class="crowdbylt-env-setting-label">PiCommand-reachable CrowdBylt URL</span>
+        <p>Copy this URL into PiCommand's API sender/base URL field.</p>
+        <code id="crowdbylt_project_url" class="crowdbylt-copy-value"><%= @settings_form_values.fetch(:project_url) %></code>
+        <button type="button" class="crowdbylt-copy-button" data-crowdbylt-copy="crowdbylt_project_url">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 2h8v8h-2V4H6V2Z"></path><path d="M2 6h8v8H2V6Zm2 2v4h4V8H4Z"></path></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+
+      <%= form_with url: admin_ai_agent_integration_environment_path, method: :post, class: "crowdbylt-env-setting crowdbylt-secret-setting" do %>
+        <%= hidden_field_tag :setting_key, "CROWDBYLT_CALLBACK_SECRET" %>
+        <label for="crowdbylt_callback_secret">Callback secret</label>
+        <p class="crowdbylt-secret-saved" data-crowdbylt-secret-saved hidden>Saved. Copy it before leaving this page.</p>
+        <%= password_field_tag :setting_value,
+                               @settings_form_values.fetch(:callback_secret),
+                               id: "crowdbylt_callback_secret",
+                               placeholder: @configuration_status.fetch(:callback_secret) ? "Configured - enter a new value to replace" : "Shared callback secret" %>
+        <button type="button" data-crowdbylt-generate-save="crowdbylt_callback_secret">Generate Secret</button>
+        <button type="button" class="crowdbylt-copy-button" data-crowdbylt-copy="crowdbylt_callback_secret" hidden>
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 2h8v8h-2V4H6V2Z"></path><path d="M2 6h8v8H2V6Zm2 2v4h4V8H4Z"></path></svg>
+          <span>Copy</span>
+        </button>
+      <% end %>
+
+      <%= form_with url: admin_ai_agent_integration_environment_path, method: :post, class: "crowdbylt-env-setting" do %>
+        <%= hidden_field_tag :setting_key, "CROWDBYLT_PI_COMMAND_BASE_URL" %>
+        <label for="crowdbylt_pi_command_base_url">PiCommand base URL</label>
+        <%= text_field_tag :setting_value,
+                           @settings_form_values.fetch(:pi_command_base_url),
+                           id: "crowdbylt_pi_command_base_url",
+                           placeholder: "http://127.0.0.1:8787" %>
+        <button type="button" data-crowdbylt-fill="value" data-crowdbylt-target="crowdbylt_pi_command_base_url" data-crowdbylt-value="http://127.0.0.1:8787">Use Local Default</button>
+        <%= submit_tag "Save PiCommand URL" %>
+      <% end %>
+
+      <%= form_with url: admin_ai_agent_integration_environment_path, method: :post, class: "crowdbylt-env-setting" do %>
+        <%= hidden_field_tag :setting_key, "CROWDBYLT_PI_COMMAND_ENDPOINT_TOKEN" %>
+        <label for="crowdbylt_pi_command_endpoint_token">PiCommand endpoint token</label>
+        <%= text_field_tag :setting_value,
+                           @settings_form_values.fetch(:pi_command_endpoint_token),
+                           id: "crowdbylt_pi_command_endpoint_token",
+                           placeholder: "cbe_..." %>
+        <%= submit_tag "Save Endpoint Token" %>
+      <% end %>
+
+      <%= form_with url: admin_ai_agent_integration_environment_path, method: :post, class: "crowdbylt-env-setting" do %>
+        <%= hidden_field_tag :setting_key, "CROWDBYLT_PI_COMMAND_API_KEY" %>
+        <label for="crowdbylt_pi_command_api_key">PiCommand API key</label>
+        <%= password_field_tag :setting_value,
+                               @settings_form_values.fetch(:pi_command_api_key),
+                               id: "crowdbylt_pi_command_api_key",
+                               placeholder: @configuration_status.fetch(:pi_command_api_key) ? "Configured - enter a new value to replace" : "cbk_..." %>
+        <%= submit_tag "Save API Key" %>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="crowdbylt-settings-panel">
+    <h2>Callback contract</h2>
+    <p>PiCommand should use the generated build request and call back to this CrowdBylt host with build status updates. Callback secrets must not be exposed publicly.</p>
+  </section>
+
+  <textarea readonly rows="28" cols="100"><%= @integration_prompt %></textarea>
+
+  <script>
+    (() => {
+      const scrollStorageKey = "crowdbylt-settings-scroll-y";
+      const generatedSecretStorageKey = "crowdbylt-generated-callback-secret";
+      const storedScrollY = window.sessionStorage.getItem(scrollStorageKey);
+      if (storedScrollY) {
+        window.sessionStorage.removeItem(scrollStorageKey);
+        window.requestAnimationFrame(() => {
+          window.scrollTo(0, Number(storedScrollY));
+        });
+      }
+
+      const randomSecret = () => {
+        const bytes = new Uint8Array(24);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      };
+
+      document.querySelectorAll(".crowdbylt-env-setting").forEach((form) => {
+        form.addEventListener("submit", () => {
+          window.sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
+        });
+      });
+
+      const generatedSecret = window.sessionStorage.getItem(generatedSecretStorageKey);
+      if (generatedSecret) {
+        const secretField = document.getElementById("crowdbylt_callback_secret");
+        const secretCopyButton = document.querySelector("[data-crowdbylt-copy='crowdbylt_callback_secret']");
+        const secretSaved = document.querySelector("[data-crowdbylt-secret-saved]");
+        if (secretField) secretField.value = generatedSecret;
+        if (secretCopyButton) secretCopyButton.hidden = false;
+        if (secretSaved) secretSaved.hidden = false;
+      }
+
+      document.querySelectorAll("[data-crowdbylt-fill]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = document.getElementById(button.dataset.crowdbyltTarget);
+          if (!target) return;
+
+          if (button.dataset.crowdbyltFill === "current-origin") {
+            target.value = window.location.origin;
+          } else if (button.dataset.crowdbyltFill === "secret") {
+            target.value = randomSecret();
+          } else {
+            target.value = button.dataset.crowdbyltValue || "";
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-crowdbylt-generate-save]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = document.getElementById(button.dataset.crowdbyltGenerateSave);
+          if (!target) return;
+
+          const secret = randomSecret();
+          target.value = secret;
+          window.sessionStorage.setItem(generatedSecretStorageKey, secret);
+          window.sessionStorage.setItem(scrollStorageKey, String(window.scrollY));
+          button.closest("form").submit();
+        });
+      });
+
+      document.querySelectorAll("[data-crowdbylt-copy]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const target = document.getElementById(button.dataset.crowdbyltCopy);
+          const copyValue = target?.value || target?.textContent?.trim();
+          if (!copyValue) return;
+
+          await navigator.clipboard.writeText(copyValue);
+          const label = button.querySelector("span") || button;
+          const originalText = label.textContent;
+          label.textContent = "Copied";
+          window.setTimeout(() => {
+            label.textContent = originalText;
+          }, 1400);
+        });
+      });
+    })();
+  </script>
+</main>

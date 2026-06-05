@@ -1,0 +1,111 @@
+<main class="crowdbylt-board">
+  <header>
+    <div>
+      <p class="crowdbylt-eyebrow">Build board</p>
+      <h1>CrowdBylt</h1>
+    </div>
+    <div class="crowdbylt-board-actions">
+      <details class="crowdbylt-settings-menu">
+        <summary>Settings</summary>
+        <div>
+          <% if crowdbylt_admin? %>
+            <%= link_to "Admin board", admin_cards_path %>
+          <% end %>
+          <button type="button" class="crowdbylt-theme-toggle" data-crowdbylt-theme-toggle aria-pressed="false">Dark mode</button>
+          <% if crowdbylt_admin? %>
+            <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
+          <% end %>
+        </div>
+      </details>
+      <% if crowdbylt_signed_in? %>
+        <p><%= link_to "Submit a card", new_card_path %></p>
+      <% end %>
+    </div>
+  </header>
+
+  <% lanes = [
+    ["submitted", "Submitted"],
+    ["received", "Received"],
+    ["planning", "Planning"],
+    ["reviewing_plan", "Reviewing Plan"],
+    ["bylding", "Bylding"],
+    ["reviewing_changes", "Reviewing Changes"],
+    ["reviewing", "Reviewing"],
+    ["voting", "Voting"],
+    ["staging", "Staging"],
+    ["accepted", "Accepted"],
+    ["needs_refinement", "Needs Refinement"],
+    ["deploying", "Deploying"],
+    ["shipped", "Shipped"]
+  ] %>
+  <% cards_by_status = @build_cards.group_by { |card| Crowdbylt::BuildCard.normalize_status(card.status) } %>
+
+  <section class="crowdbylt-kanban" aria-label="CrowdBylt board lanes">
+    <% lanes.each do |status, title| %>
+      <% cards = cards_by_status.fetch(status, []) %>
+      <section class="crowdbylt-lane crowdbylt-lane-<%= status.dasherize %>">
+        <header>
+          <h2><%= title %></h2>
+          <span><%= cards.size %></span>
+        </header>
+
+        <% if cards.any? %>
+          <div class="crowdbylt-lane-cards">
+            <% cards.each do |card| %>
+              <% latest_run = crowdbylt_latest_build_run(card) %>
+              <% stage = Crowdbylt::StageFlow.stage_for(card) %>
+              <% vote_count = Crowdbylt::StageFlow.vote_count(card) %>
+              <article class="crowdbylt-card">
+                <header class="crowdbylt-card-topline">
+                  <h3><%= link_to card.title, card_path(card) %></h3>
+                  <% if stage.action_kind == "vote" %>
+                    <span class="crowdbylt-vote-badge"><%= vote_count %>/10</span>
+                  <% end %>
+                </header>
+                <p><%= truncate(card.description, length: 140) %></p>
+                <div class="crowdbylt-card-labels">
+                  <span class="crowdbylt-chip crowdbylt-chip-category">
+                    <span>Category</span>
+                    <strong><%= card.category.presence || "Uncategorized" %></strong>
+                  </span>
+                  <span class="crowdbylt-chip crowdbylt-chip-status">
+                    <span>Stage</span>
+                    <strong><%= stage.label %></strong>
+                  </span>
+                  <span class="crowdbylt-chip crowdbylt-chip-build">
+                    <span>Build</span>
+                    <strong><%= latest_run&.status&.humanize || "No build yet" %></strong>
+                  </span>
+                </div>
+                <footer class="crowdbylt-card-actions">
+                  <% if latest_run&.staging_url.present? %>
+                    <%= link_to "Open staging preview",
+                                latest_run.staging_url,
+                                class: "crowdbylt-stage-link",
+                                target: "_blank",
+                                rel: "noopener" %>
+                  <% end %>
+                  <% if stage.action_kind == "play" %>
+                    <%= link_to stage.action_label, card_path(card), class: "crowdbylt-stage-link" %>
+                  <% elsif stage.status != "staging" && stage.action_kind != "none" %>
+                    <%= button_to stage_action_card_path(card),
+                                  method: :post,
+                                  params: { stage_action: stage.action_kind },
+                                  class: "crowdbylt-stage-action" do %>
+                      <% if stage.spinner %>
+                        <span class="crowdbylt-spinner" aria-hidden="true"></span>
+                      <% end %>
+                      <%= stage.action_label %>
+                    <% end %>
+                  <% end %>
+                </footer>
+              </article>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="crowdbylt-empty-lane">No cards</p>
+        <% end %>
+      </section>
+    <% end %>
+  </section>
+</main>

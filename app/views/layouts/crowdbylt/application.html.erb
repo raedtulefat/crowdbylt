@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html data-crowdbylt-theme="light">
+<head>
+  <title>Crowdbylt</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <script nonce="<%= content_security_policy_nonce %>">
+    (() => {
+      const storageKey = "crowdbylt-theme";
+      const themes = ["light", "dark"];
+
+      const storedTheme = () => {
+        try {
+          const value = window.localStorage.getItem(storageKey);
+          return themes.includes(value) ? value : null;
+        } catch (_error) {
+          return null;
+        }
+      };
+
+      const preferredTheme = () => {
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      };
+
+      const applyTheme = (theme) => {
+        const nextTheme = themes.includes(theme) ? theme : "light";
+        document.documentElement.dataset.crowdbyltTheme = nextTheme;
+        document.querySelectorAll("[data-crowdbylt-theme-toggle]").forEach((button) => {
+          const dark = nextTheme === "dark";
+          button.setAttribute("aria-pressed", dark ? "true" : "false");
+          button.textContent = dark ? "Light mode" : "Dark mode";
+        });
+      };
+
+      applyTheme(storedTheme() || preferredTheme());
+
+      document.addEventListener("DOMContentLoaded", () => {
+        applyTheme(document.documentElement.dataset.crowdbyltTheme);
+        document.querySelectorAll("[data-crowdbylt-theme-toggle]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const currentTheme = document.documentElement.dataset.crowdbyltTheme;
+            const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+            try {
+              window.localStorage.setItem(storageKey, nextTheme);
+            } catch (_error) {
+            }
+
+            applyTheme(nextTheme);
+          });
+        });
+      });
+    })();
+  </script>
+  <%= stylesheet_link_tag    "crowdbylt/application", media: "all" %>
+</head>
+<body>
+
+<%= yield %>
+
+</body>
+</html>

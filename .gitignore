@@ -1,0 +1,16 @@
+/.bundle/
+/coverage/
+/pkg/
+
+/test/dummy/log/*
+!/test/dummy/log/.keep
+
+/test/dummy/storage/*
+!/test/dummy/storage/.keep
+
+/test/dummy/tmp/*
+!/test/dummy/tmp/.keep
+!/test/dummy/tmp/pids/
+!/test/dummy/tmp/pids/.keep
+!/test/dummy/tmp/storage/
+!/test/dummy/tmp/storage/.keep

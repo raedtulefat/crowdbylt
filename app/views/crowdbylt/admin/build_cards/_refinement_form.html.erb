@@ -1,0 +1,31 @@
+<details class="crowdbylt-refinement-form" <%= "open" if local_assigns[:open] %>>
+  <summary class="crowdbylt-stage-link"><%= local_assigns[:summary_label] || "Feedback" %></summary>
+  <%= form_with url: refinement_admin_card_path(build_card), method: :post, local: true, data: { turbo: false } do |form| %>
+    <%= form.label :feedback, "Feedback" %>
+    <%= form.text_area :feedback,
+          required: true,
+          data: { refinement_feedback: true },
+          placeholder: "Describe what needs to change before this card can be accepted." %>
+    <%= form.hidden_field :summary, value: "CrowdBylt admin requested refinement." %>
+    <%= form.submit "Send feedback",
+          class: "crowdbylt-stage-action",
+          disabled: true,
+          data: { refinement_submit: true } %>
+  <% end %>
+</details>
+
+<script>
+  (() => {
+    document.querySelectorAll("[data-refinement-feedback]").forEach((field) => {
+      const form = field.closest("form");
+      const submit = form?.querySelector("[data-refinement-submit]");
+      if (!submit) return;
+
+      const sync = () => {
+        submit.disabled = field.value.trim().length === 0;
+      };
+      field.addEventListener("input", sync);
+      sync();
+    });
+  })();
+</script>

@@ -1,0 +1,82 @@
+<main class="crowdbylt-card-detail">
+  <nav><%= link_to "Board", root_path %></nav>
+
+  <% build_status = @latest_build_run&.status&.humanize || "No build yet" %>
+  <% stage = Crowdbylt::StageFlow.stage_for(@build_card) %>
+  <% vote_count = Crowdbylt::StageFlow.vote_count(@build_card) %>
+
+  <article>
+    <header class="crowdbylt-card-hero">
+      <p class="crowdbylt-eyebrow">Build request</p>
+      <h1><%= @build_card.title %></h1>
+      <p><%= @build_card.description %></p>
+    </header>
+
+    <div class="crowdbylt-card-labels crowdbylt-card-summary">
+      <span class="crowdbylt-chip crowdbylt-chip-category">
+        <span>Category</span>
+        <strong><%= @build_card.category.presence || "Uncategorized" %></strong>
+      </span>
+      <span class="crowdbylt-chip crowdbylt-chip-status">
+        <span>Stage</span>
+        <strong><%= stage.label %></strong>
+      </span>
+      <span class="crowdbylt-chip crowdbylt-chip-build">
+        <span>Build</span>
+        <strong><%= build_status %></strong>
+      </span>
+      <% if stage.action_kind == "vote" %>
+        <span class="crowdbylt-chip crowdbylt-chip-votes">
+          <span>Votes</span>
+          <strong><%= vote_count %>/10</strong>
+        </span>
+      <% end %>
+    </div>
+
+    <footer class="crowdbylt-card-actions crowdbylt-detail-actions">
+      <% if @latest_build_run&.staging_url.present? %>
+        <%= link_to "Open staging preview",
+                    @latest_build_run.staging_url,
+                    class: "crowdbylt-stage-link",
+                    target: "_blank",
+                    rel: "noopener" %>
+      <% end %>
+      <% if stage.action_kind == "play" %>
+        <%= link_to stage.action_label, "#", class: "crowdbylt-stage-link" %>
+      <% elsif stage.status != "staging" && stage.action_kind != "none" %>
+        <%= button_to stage_action_card_path(@build_card),
+                      method: :post,
+                      params: { stage_action: stage.action_kind },
+                      class: "crowdbylt-stage-action" do %>
+          <% if stage.spinner %>
+            <span class="crowdbylt-spinner" aria-hidden="true"></span>
+          <% end %>
+          <%= stage.action_label %>
+        <% end %>
+      <% end %>
+    </footer>
+
+    <section class="crowdbylt-review-panel">
+      <div>
+        <p class="crowdbylt-eyebrow">Current stage</p>
+        <h2><%= stage.label %></h2>
+        <% if @latest_build_run&.staging_url.present? %>
+          <p>Open the staging preview to test this result before submitting it to voting.</p>
+        <% else %>
+          <p>Use the card action to move this placeholder workflow forward.</p>
+        <% end %>
+      </div>
+    </section>
+
+    <% counts = crowdbylt_result_vote_counts(@latest_build_run) %>
+    <section class="crowdbylt-review-panel">
+      <div>
+        <p class="crowdbylt-eyebrow">Result votes</p>
+        <dl>
+          <dt>Accept</dt>
+          <dd><%= counts.fetch("accept") %></dd>
+        </dl>
+      </div>
+    </section>
+  </article>
+</main>

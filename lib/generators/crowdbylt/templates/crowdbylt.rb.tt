@@ -1,0 +1,25 @@
+crowdbylt_environment_file = Crowdbylt::EnvironmentFile.default_path
+Crowdbylt::EnvironmentFile.load!(crowdbylt_environment_file)
+
+Crowdbylt.configure do |config|
+  config.project_name = <%= project_name.inspect %>
+  config.project_url = <%= project_url.inspect %>
+  config.mount_path = <%= mount_path.inspect %>
+  config.callback_secret = ENV[<%= callback_secret_env.inspect %>]
+  config.builder_prompt_settings = {}
+
+  # External builder integration. Fill these from the CrowdBylt settings page
+  # or your host app environment when cards should be sent to a builder.
+  config.pi_command_base_url = ENV["CROWDBYLT_PI_COMMAND_BASE_URL"]
+  config.pi_command_endpoint_token = ENV["CROWDBYLT_PI_COMMAND_ENDPOINT_TOKEN"]
+  config.pi_command_api_key = ENV["CROWDBYLT_PI_COMMAND_API_KEY"]
+  config.environment_file_path = crowdbylt_environment_file
+
+  config.current_user { <%= current_user_method %> }
+  config.admin { |user| <%= admin_predicate %> }
+
+  # Optional category labels for the card submission form.
+  # config.category_options do
+  #   ["New feature", "Bug fix", "UI improvement"]
+  # end
+end

@@ -1,0 +1,38 @@
+<main class="crowdbylt-card-form">
+  <nav><%= link_to "Board", root_path %></nav>
+  <h1>Submit a card</h1>
+
+  <% category_options = Crowdbylt.configuration.category_options_for(self) %>
+
+  <%= form_with model: @build_card, url: cards_path do |form| %>
+    <% if @build_card.errors.any? %>
+      <section>
+        <h2>Check the card details</h2>
+        <ul>
+          <% @build_card.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <p>
+      <%= form.label :title %>
+      <%= form.text_field :title %>
+    </p>
+
+    <p>
+      <%= form.label :description %>
+      <%= form.text_area :description %>
+    </p>
+
+    <p>
+      <%= form.label :category %>
+      <%= form.select :category,
+                      options_for_select(category_options, @build_card.category),
+                      { prompt: "Choose a category" } %>
+    </p>
+
+    <%= form.submit "Submit card" %>
+  <% end %>
+</main>
