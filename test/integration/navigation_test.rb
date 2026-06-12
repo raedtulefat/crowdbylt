@@ -81,10 +81,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
   test "admin board redirects to settings when required host settings are missing" do
     Thread.current[:crowdbylt_test_user] = User.new(1, true)
     Crowdbylt.configure do |config|
-      config.pi_command_base_url = nil
-      config.pi_command_endpoint_token = nil
-      config.pi_command_api_key = nil
-      config.callback_secret = nil
+      config.pi_coding_base_url = nil
       config.current_user { Thread.current[:crowdbylt_test_user] }
       config.admin { |user| user&.admin }
     end
@@ -160,7 +157,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Let visitors inspect the latest staged result."
     assert_includes response.body, "Reviewing"
     assert_includes response.body, "https://preview.example.test/builds/1"
-    assert_includes response.body, "Ready for votes"
+    assert_includes response.body, "Open the staging preview"
     assert_includes response.body, ">1<"
     assert_includes response.body, "Accept"
     assert_not_includes response.body, "Refine"
@@ -209,9 +206,7 @@ class NavigationTest < ActionDispatch::IntegrationTest
   private
 
   def configure_required_host_settings(config)
-    config.pi_command_base_url = "http://127.0.0.1:8787"
-    config.pi_command_endpoint_token = "cbe_test"
-    config.pi_command_api_key = "cbk_test"
-    config.callback_secret = "secret"
+    config.pi_coding_base_url = "http://pi-coding:8788"
+    config.worktree_root = "/tmp/crowdbylt-worktrees"
   end
 end

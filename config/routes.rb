@@ -3,7 +3,6 @@ Crowdbylt::Engine.routes.draw do
   resources :cards, controller: :build_cards, only: %i[index new create show] do
     member do
       post :vote
-      post :stage_action
     end
   end
 
@@ -11,11 +10,17 @@ Crowdbylt::Engine.routes.draw do
     get "ai-agent-integration", to: "integrations#show", as: :ai_agent_integration
     post "ai-agent-integration/test-connection", to: "integrations#test_connection", as: :test_ai_agent_integration
     post "ai-agent-integration/environment", to: "integrations#update_environment", as: :ai_agent_integration_environment
+    get "ai-agent-chat", to: "chats#show", as: :ai_agent_chat
+    post "ai-agent-chat", to: "chats#create"
 
     resources :cards, controller: :build_cards, only: %i[index show destroy] do
       member do
+        post :queue
         get :refinement
         post :refinement
+        post :accept
+        post :reject
+        post :fail
         patch :transition
       end
     end

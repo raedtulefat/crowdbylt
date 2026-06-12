@@ -49,7 +49,7 @@ class SubmissionAndVotingTest < ActionDispatch::IntegrationTest
     assert_equal 0, card.pre_build_votes.count
   end
 
-  test "first vote on voting card records vote and queues one build run" do
+  test "first vote on voting card records vote without queueing a build" do
     Thread.current[:crowdbylt_test_user] = User.new(3)
     card = build_card(status: "voting")
 
@@ -57,19 +57,18 @@ class SubmissionAndVotingTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/crowdbylt/cards/#{card.id}"
     assert_equal 1, card.pre_build_votes.count
-    assert_equal 1, card.build_runs.count
-    assert_equal "deploying", card.reload.status
-    assert_equal "queued", card.build_runs.last.status
+    assert_equal 0, card.build_runs.count
+    assert_equal "voting", card.reload.status
   end
 
-  test "duplicate vote is idempotent and does not queue another build run" do
+  test "duplicate vote is idempotent" do
     Thread.current[:crowdbylt_test_user] = User.new(3)
     card = build_card(status: "voting")
 
     2.times { post "/crowdbylt/cards/#{card.id}/vote" }
 
     assert_equal 1, card.pre_build_votes.count
-    assert_equal 1, card.build_runs.count
+    assert_equal 0, card.build_runs.count
   end
 
   test "non voting card cannot be voted into the build queue" do

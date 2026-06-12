@@ -43,16 +43,11 @@
       <% end %>
       <% if stage.action_kind == "play" %>
         <%= link_to stage.action_label, "#", class: "crowdbylt-stage-link" %>
-      <% elsif stage.status != "staging" && stage.action_kind != "none" %>
-        <%= button_to stage_action_card_path(@build_card),
+      <% elsif stage.action_kind == "vote" && crowdbylt_signed_in? %>
+        <%= button_to stage.action_label,
+                      vote_card_path(@build_card),
                       method: :post,
-                      params: { stage_action: stage.action_kind },
-                      class: "crowdbylt-stage-action" do %>
-          <% if stage.spinner %>
-            <span class="crowdbylt-spinner" aria-hidden="true"></span>
-          <% end %>
-          <%= stage.action_label %>
-        <% end %>
+                      class: "crowdbylt-stage-action" %>
       <% end %>
     </footer>
 
@@ -63,7 +58,7 @@
         <% if @latest_build_run&.staging_url.present? %>
           <p>Open the staging preview to test this result before submitting it to voting.</p>
         <% else %>
-          <p>Use the card action to move this placeholder workflow forward.</p>
+          <p>This card is tracked by the CrowdBylt workflow.</p>
         <% end %>
       </div>
     </section>

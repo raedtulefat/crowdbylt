@@ -1,21 +1,29 @@
 <main class="crowdbylt-admin-board">
   <nav><%= link_to "Public board", root_path %></nav>
   <h1>CrowdBylt admin</h1>
-  <p><%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %></p>
+  <p>
+    <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
+    <%= link_to "pi-coding Chat", admin_ai_agent_chat_path %>
+  </p>
 
   <% lanes = [
     ["submitted", "Submitted"],
     ["received", "Received"],
     ["planning", "Planning"],
     ["reviewing_plan", "Reviewing Plan"],
-    ["bylding", "Bylding"],
+    ["building", "Building"],
     ["reviewing_changes", "Reviewing Changes"],
+    ["awaiting_acceptance", "Awaiting Acceptance"],
+    ["merge_checking", "Merge Checking"],
+    ["conflict_resolution", "Conflict Resolution"],
+    ["release_review", "Release Review"],
+    ["release_candidate", "Release Candidate"],
     ["reviewing", "Reviewing"],
-    ["voting", "Voting"],
     ["staging", "Staging"],
-    ["accepted", "Accepted"],
     ["needs_refinement", "Needs Refinement"],
-    ["deploying", "Deploying"],
+    ["voting", "Voting"],
+    ["accepted", "Accepted"],
+    ["rejected", "Rejected"],
     ["failed", "Failed"],
     ["shipped", "Shipped"]
   ] %>
@@ -65,18 +73,17 @@
                                 target: "_blank",
                                 rel: "noopener" %>
                   <% end %>
-                  <% if stage.action_kind == "play" %>
-                    <%= link_to stage.action_label, admin_card_path(card), class: "crowdbylt-stage-link" %>
-                  <% elsif stage.action_kind != "none" %>
-                    <%= button_to stage_action_card_path(card),
+                  <% if %w[submitted voting needs_refinement failed rejected].include?(card.status) %>
+                    <%= button_to "Queue",
+                                  queue_admin_card_path(card),
                                   method: :post,
-                                  params: { stage_action: stage.action_kind },
-                                  class: "crowdbylt-stage-action" do %>
-                      <% if stage.spinner %>
-                        <span class="crowdbylt-spinner" aria-hidden="true"></span>
-                      <% end %>
-                      <%= stage.action_label %>
-                    <% end %>
+                                  class: "crowdbylt-stage-action" %>
+                  <% end %>
+                  <% if %w[awaiting_acceptance release_candidate staging reviewing].include?(card.status) %>
+                    <%= button_to "Accept",
+                                  accept_admin_card_path(card),
+                                  method: :post,
+                                  class: "crowdbylt-stage-action" %>
                   <% end %>
                 </footer>
               </article>

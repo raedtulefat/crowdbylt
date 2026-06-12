@@ -14,6 +14,7 @@
           <button type="button" class="crowdbylt-theme-toggle" data-crowdbylt-theme-toggle aria-pressed="false">Dark mode</button>
           <% if crowdbylt_admin? %>
             <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
+            <%= link_to "pi-coding Chat", admin_ai_agent_chat_path %>
           <% end %>
         </div>
       </details>
@@ -28,14 +29,16 @@
     ["received", "Received"],
     ["planning", "Planning"],
     ["reviewing_plan", "Reviewing Plan"],
-    ["bylding", "Bylding"],
+    ["building", "Building"],
     ["reviewing_changes", "Reviewing Changes"],
+    ["awaiting_acceptance", "Awaiting Acceptance"],
+    ["release_review", "Release Review"],
+    ["release_candidate", "Release Candidate"],
     ["reviewing", "Reviewing"],
-    ["voting", "Voting"],
     ["staging", "Staging"],
     ["accepted", "Accepted"],
     ["needs_refinement", "Needs Refinement"],
-    ["deploying", "Deploying"],
+    ["voting", "Voting"],
     ["shipped", "Shipped"]
   ] %>
   <% cards_by_status = @build_cards.group_by { |card| Crowdbylt::BuildCard.normalize_status(card.status) } %>
@@ -87,16 +90,11 @@
                   <% end %>
                   <% if stage.action_kind == "play" %>
                     <%= link_to stage.action_label, card_path(card), class: "crowdbylt-stage-link" %>
-                  <% elsif stage.status != "staging" && stage.action_kind != "none" %>
-                    <%= button_to stage_action_card_path(card),
+                  <% elsif stage.action_kind == "vote" && crowdbylt_signed_in? %>
+                    <%= button_to stage.action_label,
+                                  vote_card_path(card),
                                   method: :post,
-                                  params: { stage_action: stage.action_kind },
-                                  class: "crowdbylt-stage-action" do %>
-                      <% if stage.spinner %>
-                        <span class="crowdbylt-spinner" aria-hidden="true"></span>
-                      <% end %>
-                      <%= stage.action_label %>
-                    <% end %>
+                                  class: "crowdbylt-stage-action" %>
                   <% end %>
                 </footer>
               </article>

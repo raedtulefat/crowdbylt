@@ -2,24 +2,22 @@ require "test_helper"
 
 module Crowdbylt
   class StageActionsTest < ActionDispatch::IntegrationTest
-    User = Struct.new(:id)
+    User = Struct.new(:id, :admin)
 
     setup do
+      Thread.current[:crowdbylt_test_user] = User.new(1, false)
       Crowdbylt.configure do |config|
-        config.current_user { User.new(1) }
-        config.admin { false }
-        config.pi_command_submitter = lambda do |build_run|
-          { "ticket_id" => "pi-ticket-#{build_run.id}", "status" => "received" }
-        end
-        config.pi_command_decision_submitter = nil
+        config.current_user { Thread.current[:crowdbylt_test_user] }
+        config.admin { |user| user&.admin }
       end
     end
 
     teardown do
+      Thread.current[:crowdbylt_test_user] = nil
       load Rails.root.join("config/initializers/crowdbylt.rb")
     end
 
-    test "stage action advances card using engine route" do
+    test "public stage action route is not exposed" do
       card = BuildCard.create!(
         title: "Office pathing request",
         description: "Make office agents route around desks.",
@@ -30,60 +28,44 @@ module Crowdbylt
 
       post "/crowdbylt/cards/#{card.id}/stage_action", params: { stage_action: "advance" }
 
-      assert_redirected_to "/crowdbylt/cards/#{card.id}"
+      assert_response :not_found
+      assert_equal "submitted", card.reload.status
+    end
+
+    test "admin queue action moves submitted card to received" do
+      Thread.current[:crowdbylt_test_user] = User.new(1, true)
+      card = BuildCard.create!(
+        title: "Queued request",
+        description: "Queue through the admin workflow.",
+        category: "Game mechanics",
+        status: "submitted",
+        submitter_gid: "test/User/1"
+      )
+
+      post "/crowdbylt/admin/cards/#{card.id}/queue"
+
+      assert_redirected_to "/crowdbylt/admin/cards/#{card.id}"
       assert_equal "received", card.reload.status
-      assert_equal "received", card.build_runs.last.status
-      assert_equal "pi-ticket-#{card.build_runs.last.id}", card.build_runs.last.pi_command_ticket_id
+      assert_equal "queued", card.priority_mode
+      assert_equal 1, card.status_events.where(to_status: "received").count
     end
 
-    test "stage action accept submits PiCommand decision before accepting tracked staged card" do
-      submitted = []
-      Crowdbylt.configuration.pi_command_decision_submitter = lambda do |build_run, decision, summary|
-        submitted << [build_run.pi_command_ticket_id, decision, summary]
-        { "status" => "accepted" }
-      end
+    test "admin accept action starts merge checking locally" do
+      Thread.current[:crowdbylt_test_user] = User.new(1, true)
       card = BuildCard.create!(
-        title: "Staged tracked request",
-        description: "Accept through the shared stage flow.",
+        title: "Accepted request",
+        description: "Accept through the admin workflow.",
         category: "Game mechanics",
-        status: "staging",
+        status: "awaiting_acceptance",
         submitter_gid: "test/User/1"
       )
-      card.build_runs.create!(
-        status: "staging_ready",
-        pi_command_ticket_id: "pi-ticket-staged",
-        pi_command_project_id: "demo-app"
-      )
 
-      post "/crowdbylt/cards/#{card.id}/stage_action", params: { stage_action: "advance" }
+      post "/crowdbylt/admin/cards/#{card.id}/accept", params: { summary: "Looks good" }
 
-      assert_redirected_to "/crowdbylt/cards/#{card.id}"
-      assert_equal "accepted", card.reload.status
-      assert_equal [["pi-ticket-staged", "accepted", "CrowdBylt accepted this staged build."]], submitted
-    end
-
-    test "stage action accept does not advance when PiCommand decision is unfinished" do
-      Crowdbylt.configuration.pi_command_decision_submitter = lambda do |_build_run, _decision, _summary|
-        { "status" => "building" }
-      end
-      card = BuildCard.create!(
-        title: "Unfinished tracked request",
-        description: "Do not accept until PiCommand finishes.",
-        category: "Game mechanics",
-        status: "staging",
-        submitter_gid: "test/User/1"
-      )
-      card.build_runs.create!(
-        status: "staging_ready",
-        pi_command_ticket_id: "pi-ticket-unfinished",
-        pi_command_project_id: "demo-app"
-      )
-
-      post "/crowdbylt/cards/#{card.id}/stage_action", params: { stage_action: "advance" }
-
-      assert_redirected_to "/crowdbylt/cards/#{card.id}"
-      assert_equal "staging", card.reload.status
-      assert_equal "PiCommand returned building for this decision.", flash[:alert]
+      assert_redirected_to "/crowdbylt/admin/cards/#{card.id}"
+      assert_equal "merge_checking", card.reload.status
+      assert_equal "accepted", card.admin_decision
+      assert_equal "Looks good", card.admin_decision_summary
     end
   end
 end

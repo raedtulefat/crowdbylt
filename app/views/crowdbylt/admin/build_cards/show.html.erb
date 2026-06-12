@@ -45,19 +45,35 @@
       <h2>Actions</h2>
       <div class="crowdbylt-admin-action-list">
         <div class="crowdbylt-admin-action-row">
-          <%= button_to "REJECT",
-                        transition_admin_card_path(@build_card, status: "rejected"),
-                        method: :patch,
+          <%= button_to "QUEUE",
+                        queue_admin_card_path(@build_card),
+                        method: :post,
                         class: "crowdbylt-admin-action-button" %>
-          <span>-> moves card to rejected lane and rejects the matching PiCommand ticket</span>
+          <span>-> starts or restarts the in-house pi-coding workflow for this card</span>
+        </div>
+
+        <div class="crowdbylt-admin-action-row">
+          <%= button_to "ACCEPT",
+                        accept_admin_card_path(@build_card),
+                        method: :post,
+                        class: "crowdbylt-admin-action-button" %>
+          <span>-> starts merge checking and release candidate review</span>
+        </div>
+
+        <div class="crowdbylt-admin-action-row">
+          <%= button_to "REJECT",
+                        reject_admin_card_path(@build_card),
+                        method: :post,
+                        class: "crowdbylt-admin-action-button" %>
+          <span>-> rejects the staged branch without merging it</span>
         </div>
 
         <div class="crowdbylt-admin-action-row">
           <%= button_to "FAIL",
-                        transition_admin_card_path(@build_card, status: "failed"),
-                        method: :patch,
+                        fail_admin_card_path(@build_card),
+                        method: :post,
                         class: "crowdbylt-admin-action-button crowdbylt-admin-action-button-danger" %>
-          <span>-> moves card to failed lane and rejects the matching PiCommand ticket</span>
+          <span>-> marks this workflow failed</span>
         </div>
 
         <div class="crowdbylt-admin-action-row crowdbylt-admin-action-row-feedback">
@@ -71,32 +87,16 @@
                         admin_card_path(@build_card),
                         method: :delete,
                         class: "crowdbylt-admin-action-button crowdbylt-admin-action-button-danger" %>
-          <span>-> hides this card and deletes the matching PiCommand ticket</span>
+          <span>-> hides this card from the board</span>
         </div>
       </div>
     </section>
-
-    <footer class="crowdbylt-card-actions crowdbylt-detail-actions">
-      <% if stage.action_kind == "play" %>
-        <%= link_to stage.action_label, card_path(@build_card), class: "crowdbylt-stage-link" %>
-      <% elsif stage.action_kind != "none" %>
-        <%= button_to stage_action_card_path(@build_card),
-                      method: :post,
-                      params: { stage_action: stage.action_kind },
-                      class: "crowdbylt-stage-action" do %>
-          <% if stage.spinner %>
-            <span class="crowdbylt-spinner" aria-hidden="true"></span>
-          <% end %>
-          <%= stage.action_label %>
-        <% end %>
-      <% end %>
-    </footer>
 
     <section class="crowdbylt-review-panel crowdbylt-admin-status-panel">
       <div>
         <p class="crowdbylt-eyebrow">Current stage</p>
         <h2><%= stage.label %></h2>
-        <p>Use the main action for the normal placeholder flow, or use admin controls to force a specific state.</p>
+        <p>Admin controls update the local CrowdBylt workflow and queue background pi-coding work when needed.</p>
       </div>
     </section>
 
@@ -126,10 +126,10 @@
             <dl class="crowdbylt-investigation-grid">
               <dt>Status</dt>
               <dd><%= run.status %></dd>
-              <dt>PiCommand ticket</dt>
-              <dd><%= run.respond_to?(:pi_command_ticket_id) && run.pi_command_ticket_id.present? ? run.pi_command_ticket_id : "Not recorded" %></dd>
-              <dt>PiCommand project</dt>
-              <dd><%= run.respond_to?(:pi_command_project_id) && run.pi_command_project_id.present? ? run.pi_command_project_id : "Not recorded" %></dd>
+              <dt>Prompt mode</dt>
+              <dd><%= run.prompt_mode.presence || "Not recorded" %></dd>
+              <dt>Builder status</dt>
+              <dd><%= run.builder_status.presence || "Not recorded" %></dd>
               <dt>Staging URL</dt>
               <dd>
                 <% if run.staging_url.present? %>
@@ -152,28 +152,62 @@
             <% end %>
 
             <div class="crowdbylt-callback-history">
-              <h4>Callback timeline</h4>
-              <% if run.callback_events.any? %>
-                <% run.callback_events.sort_by(&:created_at).each do |event| %>
-                  <details class="crowdbylt-callback-event" <%= "open" if event.state == "failed" %>>
+              <h4>Workflow timeline</h4>
+              <% events = @build_card.status_events.where(build_run_id: [nil, run.id]).order(created_at: :asc) %>
+              <% if events.any? %>
+                <% events.each do |event| %>
+                  <details class="crowdbylt-callback-event" <%= "open" if event.to_status == "failed" %>>
                     <summary>
                       <span><%= event.created_at.to_fs(:long) %></span>
-                      <strong><%= event.state.humanize %></strong>
-                      <% if event.summary.present? %>
-                        <em><%= event.summary %></em>
+                      <strong><%= event.to_status.humanize %></strong>
+                      <% if event.event_detail.present? %>
+                        <em><%= event.event_detail %></em>
                       <% end %>
                     </summary>
-                    <pre><code><%= JSON.pretty_generate(event.payload || {}) %></code></pre>
+                    <pre><code><%= JSON.pretty_generate({ from_status: event.from_status, to_status: event.to_status }) %></code></pre>
                   </details>
                 <% end %>
               <% else %>
-                <p>No callback events recorded for this run.</p>
+                <p>No workflow events recorded for this run.</p>
               <% end %>
             </div>
           </article>
         <% end %>
       <% else %>
         <p>No build runs recorded for this card.</p>
+      <% end %>
+    </section>
+
+    <section class="crowdbylt-build-history">
+      <h2>Agent runs</h2>
+      <% if @build_card.agent_runs.any? %>
+        <% @build_card.agent_runs.order(created_at: :asc).each do |run| %>
+          <article class="crowdbylt-build-run">
+            <header>
+              <div>
+                <p class="crowdbylt-eyebrow"><%= run.prompt_mode %></p>
+                <h3><%= run.status.humanize %></h3>
+              </div>
+              <time datetime="<%= run.created_at.iso8601 %>"><%= run.created_at.to_fs(:long) %></time>
+            </header>
+            <dl class="crowdbylt-investigation-grid">
+              <dt>Approved</dt>
+              <dd><%= run.approved.nil? ? "Not recorded" : run.approved %></dd>
+              <dt>Summary</dt>
+              <dd><%= run.summary.presence || "Not recorded" %></dd>
+              <dt>Feedback</dt>
+              <dd><%= run.feedback.presence || "Not recorded" %></dd>
+            </dl>
+            <% if run.output_text.present? %>
+              <details class="crowdbylt-investigation-details">
+                <summary>Agent output</summary>
+                <pre><code><%= run.output_text %></code></pre>
+              </details>
+            <% end %>
+          </article>
+        <% end %>
+      <% else %>
+        <p>No agent runs recorded for this card.</p>
       <% end %>
     </section>
 

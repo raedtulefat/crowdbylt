@@ -37,9 +37,9 @@ class InstallGeneratorTest < Rails::Generators::TestCase
       assert_includes contents, 'config.project_url = "https://demo.example.test"'
       assert_includes contents, 'config.mount_path = "/community"'
       assert_includes contents, 'ENV["DEMO_CROWDBYLT_CALLBACK_VALUE"]'
-      assert_includes contents, 'config.pi_command_base_url = ENV["CROWDBYLT_PI_COMMAND_BASE_URL"]'
-      assert_includes contents, 'config.pi_command_endpoint_token = ENV["CROWDBYLT_PI_COMMAND_ENDPOINT_TOKEN"]'
-      assert_includes contents, 'config.pi_command_api_key = ENV["CROWDBYLT_PI_COMMAND_API_KEY"]'
+      assert_includes contents, 'config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"]'
+      assert_includes contents, 'config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]'
+      assert_includes contents, 'config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]'
       assert_not_includes contents, "CROWDBYLT_PI_COMMAND_PROJECT_ID"
       assert_not_includes contents, "CROWDBYLT_PI_COMMAND_ENDPOINT_PATH"
       assert_includes contents, "crowdbylt_environment_file = Crowdbylt::EnvironmentFile.default_path"

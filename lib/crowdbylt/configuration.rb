@@ -7,13 +7,14 @@ module Crowdbylt
                   :mount_path,
                   :callback_secret,
                   :builder_prompt_settings,
-                  :pi_command_base_url,
-                  :pi_command_endpoint_token,
-                  :pi_command_api_key,
-                  :pi_command_submitter,
-                  :pi_command_decision_submitter,
-                  :pi_command_refinement_submitter,
-                  :pi_command_ticket_delete_submitter,
+                  :pi_coding_base_url,
+                  :pi_coding_api_key,
+                  :pi_coding_timeout,
+                  :pi_coding_client,
+                  :worktree_root,
+                  :source_repositories,
+                  :preview_command,
+                  :preview_container_image,
                   :environment_file_path
 
     def initialize
@@ -22,13 +23,14 @@ module Crowdbylt
       @mount_path = "/crowdbylt"
       @callback_secret = nil
       @builder_prompt_settings = {}
-      @pi_command_base_url = nil
-      @pi_command_endpoint_token = nil
-      @pi_command_api_key = nil
-      @pi_command_submitter = nil
-      @pi_command_decision_submitter = nil
-      @pi_command_refinement_submitter = nil
-      @pi_command_ticket_delete_submitter = nil
+      @pi_coding_base_url = nil
+      @pi_coding_api_key = nil
+      @pi_coding_timeout = 600
+      @pi_coding_client = nil
+      @worktree_root = nil
+      @source_repositories = nil
+      @preview_command = nil
+      @preview_container_image = nil
       @environment_file_path = nil
       @current_user_resolver = nil
       @admin_predicate = nil
@@ -88,10 +90,8 @@ module Crowdbylt
 
     def required_host_setting_status
       {
-        pi_command_base_url: pi_command_base_url.presence,
-        pi_command_endpoint_token: normalized_pi_command_endpoint_token,
-        pi_command_api_key: pi_command_api_key.present?,
-        callback_secret: callback_secret.present?
+        pi_coding_base_url: pi_coding_base_url.presence,
+        worktree_root: resolved_worktree_root.present?
       }
     end
 
@@ -103,11 +103,18 @@ module Crowdbylt
       required_host_setting_status.select { |_name, value| value.blank? }.keys
     end
 
-    def normalized_pi_command_endpoint_token
-      raw_value = pi_command_endpoint_token.to_s.strip
-      return nil if raw_value.blank?
+    def resolved_worktree_root
+      worktree_root.presence || Rails.root.join("storage", "crowdbylt", "worktrees").to_s
+    end
 
-      raw_value[%r{/integrations/([^/]+)/tickets}, 1] || raw_value
+    def resolved_source_repositories
+      configured = source_repositories.presence
+      return configured if configured
+
+      {
+        "website-builder" => Rails.root.to_s,
+        "crowdbylt" => Crowdbylt::Engine.root.to_s
+      }
     end
 
     private

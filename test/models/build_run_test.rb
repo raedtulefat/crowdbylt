@@ -3,7 +3,7 @@ require "test_helper"
 module Crowdbylt
   class BuildRunTest < ActiveSupport::TestCase
     test "validates callback lifecycle status" do
-      run = build_card.build_runs.new(status: "accepted")
+      run = build_card.build_runs.new(status: "shipped")
 
       assert_not run.valid?
       assert_includes run.errors[:status], "is not included in the list"

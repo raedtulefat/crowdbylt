@@ -83,7 +83,7 @@ class CallbacksTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "building", run.reload.status
-    assert_equal "bylding", card.reload.status
+    assert_equal "building", card.reload.status
     assert_equal "Builder started implementation", run.callback_events.last.summary
   end
 

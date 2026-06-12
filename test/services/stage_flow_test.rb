@@ -3,11 +3,6 @@ require "test_helper"
 module Crowdbylt
   class StageFlowTest < ActiveSupport::TestCase
     setup do
-      @submitted_runs = []
-      Crowdbylt.configuration.pi_command_submitter = lambda do |build_run|
-        @submitted_runs << build_run
-        { "ticket_id" => "pi-ticket-#{build_run.id}", "status" => "received" }
-      end
     end
 
     teardown do
@@ -23,7 +18,7 @@ module Crowdbylt
       assert_equal "submitted", StageFlow.move_card(card.id, 0).status
     end
 
-    test "placeholder votes advance the voting card after ten votes" do
+    test "placeholder votes do not queue or advance the voting card" do
       card = create_card(status: "voting")
       flow = StageFlow.new
 
@@ -32,47 +27,17 @@ module Crowdbylt
       assert_equal 9, StageFlow.vote_count(card)
 
       flow.perform_action(card.id, "vote")
-      assert_equal "staging", card.reload.status
+      assert_equal "voting", card.reload.status
       assert_equal 10, StageFlow.vote_count(card)
+      assert_equal 0, card.build_runs.count
     end
 
-    test "byld it creates one build run and submits it to the external builder" do
+    test "advance is no longer a public stage action" do
       card = create_card(status: "submitted")
 
-      result = StageFlow.new.perform_action(card.id, "advance")
-      run = card.build_runs.order(:id).last
-
-      assert_equal "received", result.status
-      assert_equal "received", card.reload.status
-      assert_equal "received", run.status
-      assert_equal [run], @submitted_runs
-      assert_includes run.prompt_text, "CrowdBylt build request"
-    end
-
-    test "byld it retries the same queued build run without creating duplicates" do
-      card = create_card(status: "submitted")
-      run = card.build_runs.create!(status: "queued")
-      card.update!(status: "submitted")
-
-      StageFlow.new.perform_action(card.id, "advance")
-
-      assert_equal 1, card.build_runs.count
-      assert_equal [run], @submitted_runs
-      assert_equal "received", run.reload.status
-    end
-
-    test "byld it records failed build state when external builder submission fails" do
-      Crowdbylt.configuration.pi_command_submitter = lambda do |_build_run|
-        raise PiCommandBuildSubmitter::SubmissionError, "Builder is unavailable"
-      end
-      card = create_card(status: "submitted")
-
-      StageFlow.new.perform_action(card.id, "advance")
-      run = card.build_runs.order(:id).last
-
-      assert_equal "failed", card.reload.status
-      assert_equal "failed", run.status
-      assert_equal "Builder is unavailable", run.failure_message
+      assert_raises(ArgumentError) { StageFlow.new.perform_action(card.id, "advance") }
+      assert_equal "submitted", card.reload.status
+      assert_equal 0, card.build_runs.count
     end
 
     test "failed cards use terminal display stage without changing normal progression" do
@@ -83,7 +48,7 @@ module Crowdbylt
       assert_equal "none", stage.action_kind
 
       deploying = create_card(status: "deploying")
-      assert_equal "shipped", StageFlow.move_card(deploying.id, 1).status
+      assert_equal "completed", StageFlow.move_card(deploying.id, 1).status
     end
 
     private

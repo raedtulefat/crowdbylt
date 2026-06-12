@@ -1,8 +1,8 @@
 module Crowdbylt
   class BuildCardsController < ApplicationController
     before_action :redirect_admin_to_required_settings, only: :index
-    before_action :require_crowdbylt_user!, only: %i[new create vote stage_action]
-    before_action :set_build_card, only: %i[show vote stage_action]
+    before_action :require_crowdbylt_user!, only: %i[new create vote]
+    before_action :set_build_card, only: %i[show vote]
 
     def index
       @build_cards = BuildCard.where.not(status: "deleted").order(created_at: :desc)
@@ -41,15 +41,7 @@ module Crowdbylt
       end
 
       vote.save!
-      queue_first_build_run!
       redirect_to card_path(@build_card), notice: "Your vote was recorded."
-    end
-
-    def stage_action
-      StageFlow.new.perform_action(@build_card.id, params[:stage_action])
-      redirect_back fallback_location: card_path(@build_card), notice: "Card status updated."
-    rescue PiCommandDecisionSubmitter::ConfigurationError, PiCommandDecisionSubmitter::SubmissionError => error
-      redirect_back fallback_location: card_path(@build_card), alert: error.message
     end
 
     private
@@ -67,15 +59,6 @@ module Crowdbylt
 
     def build_card_params
       params.require(:build_card).permit(:title, :description, :category)
-    end
-
-    def queue_first_build_run!
-      return if @build_card.build_runs.exists?
-
-      @build_card.transaction do
-        @build_card.update!(status: "deploying")
-        @build_card.build_runs.create!(status: "queued")
-      end
     end
   end
 end

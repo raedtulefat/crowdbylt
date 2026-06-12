@@ -29,12 +29,11 @@ module Crowdbylt
 
       assert_equal first, second
       assert_includes first, "Demo Project"
-      assert_includes first, "https://demo.example.test"
-      assert_includes first, "/crowdbylt/callbacks/build_runs/#{run.id}"
+      assert_includes first, "Workspace:"
       assert_includes first, "Add keyboard remapping"
       assert_includes first, "Let players remap movement keys."
-      assert_includes first, "staging_url"
-      assert_includes first, "X-CrowdBylt-Callback-Secret"
+      assert_includes first, "Prompt mode: BUILD"
+      assert_includes first, "Do not call any external CrowdBylt callback yourself"
     end
 
     test "does not include callback secret value" do
@@ -42,7 +41,7 @@ module Crowdbylt
 
       prompt = BuildPromptRenderer.new(run).render
 
-      assert_includes prompt, "Read the callback secret from the host environment"
+      assert_includes prompt, "CrowdBylt build request"
       assert_not_includes prompt, "test-callback-value"
     end
 
@@ -50,8 +49,8 @@ module Crowdbylt
       run = build_card(status: "queued").build_runs.create!(status: "queued")
 
       assert_includes run.reload.prompt_text, "CrowdBylt build request"
-      assert_includes run.prompt_text, "Build run:"
-      assert_includes run.prompt_text, "ID: #{run.id}"
+      assert_includes run.prompt_text, "Ticket:"
+      assert_includes run.prompt_text, "ID: #{run.build_card.id}"
     end
 
     private
