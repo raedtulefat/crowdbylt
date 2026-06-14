@@ -1082,3 +1082,90 @@ textarea:focus {
     grid-auto-columns: minmax(260px, 86vw);
   }
 }
+
+/* AI Agent Bot Icon Styles */
+.crowdbylt-ai-agent {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.crowdbylt-ai-agent-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--crowdbylt-primary);
+  color: var(--crowdbylt-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  position: relative;
+}
+
+.crowdbylt-ai-agent-icon:hover {
+  transform: scale(1.05);
+}
+
+.crowdbylt-ai-agent-icon:active {
+  transform: scale(0.95);
+}
+
+.crowdbylt-ai-agent-icon-svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+.crowdbylt-ai-agent-tooltip {
+  position: absolute;
+  bottom: 72px;
+  right: 0;
+  background: var(--crowdbylt-panel);
+  border: 1px solid var(--crowdbylt-border);
+  border-radius: var(--crowdbylt-radius);
+  padding: 12px 16px;
+  box-shadow: 0 8px 16px var(--crowdbylt-menu-shadow);
+  max-width: 200px;
+  z-index: 1001;
+  display: none; /* Hidden by default, shown via JS or data-state */
+}
+
+.crowdbylt-ai-agent[data-state="thinking"] .crowdbylt-ai-agent-tooltip,
+.crowdbylt-ai-agent[data-state="idle"] .crowdbylt-ai-agent-tooltip {
+  display: block;
+}
+
+.crowdbylt-ai-agent[data-state="thinking"] .crowdbylt-ai-agent-icon {
+  animation: crowdbylt-spin 1s linear infinite;
+}
+
+.crowdbylt-ai-agent-message {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--crowdbylt-text);
+}
+
+/* Tooltip bubble arrow */
+.crowdbylt-ai-agent-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  right: 24px;
+  border-width: 8px;
+  border-style: solid;
+  border-color: var(--crowdbylt-panel) transparent transparent transparent;
+}
+
+@keyframes crowdbylt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

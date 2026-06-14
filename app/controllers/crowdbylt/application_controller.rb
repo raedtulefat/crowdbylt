@@ -1,5 +1,6 @@
 module Crowdbylt
   class ApplicationController < ActionController::Base
+    helper Crowdbylt::AiAgentHelper
     helper Crowdbylt::BuildCardsHelper
     helper_method :crowdbylt_current_user, :crowdbylt_admin?, :crowdbylt_signed_in?
 

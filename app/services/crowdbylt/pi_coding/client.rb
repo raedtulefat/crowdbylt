@@ -27,6 +27,14 @@ module Crowdbylt
         request_json(:post, "/previews", payload)
       end
 
+      def health
+        custom_client = configuration.pi_coding_client
+        return custom_client.health if custom_client.respond_to?(:health)
+        return custom_client.call(:health, {}) if custom_client.respond_to?(:call)
+
+        request_json(:get, "/health", nil)
+      end
+
       private
 
       attr_reader :configuration
@@ -38,9 +46,11 @@ module Crowdbylt
         uri = URI.join(base_url.end_with?("/") ? base_url : "#{base_url}/", path.delete_prefix("/"))
         request = request_for(method, uri)
         request["Accept"] = "application/json"
-        request["Content-Type"] = "application/json"
         request["Authorization"] = "Bearer #{configuration.pi_coding_api_key}" if configuration.pi_coding_api_key.present?
-        request.body = JSON.generate(payload)
+        if payload
+          request["Content-Type"] = "application/json"
+          request.body = JSON.generate(payload)
+        end
 
         response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https",
                                                    read_timeout: configuration.pi_coding_timeout.to_i,
@@ -60,6 +70,8 @@ module Crowdbylt
 
       def request_for(method, uri)
         case method
+        when :get
+          Net::HTTP::Get.new(uri)
         when :post
           Net::HTTP::Post.new(uri)
         else

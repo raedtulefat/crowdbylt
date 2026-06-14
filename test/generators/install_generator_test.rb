@@ -37,7 +37,7 @@ class InstallGeneratorTest < Rails::Generators::TestCase
       assert_includes contents, 'config.project_url = "https://demo.example.test"'
       assert_includes contents, 'config.mount_path = "/community"'
       assert_includes contents, 'ENV["DEMO_CROWDBYLT_CALLBACK_VALUE"]'
-      assert_includes contents, 'config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"]'
+      assert_includes contents, 'config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"].presence || nil'
       assert_includes contents, 'config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]'
       assert_includes contents, 'config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]'
       assert_not_includes contents, "CROWDBYLT_PI_COMMAND_PROJECT_ID"
@@ -45,6 +45,7 @@ class InstallGeneratorTest < Rails::Generators::TestCase
       assert_includes contents, "crowdbylt_environment_file = Crowdbylt::EnvironmentFile.default_path"
       assert_includes contents, "Crowdbylt::EnvironmentFile.load!(crowdbylt_environment_file)"
       assert_includes contents, "config.environment_file_path = crowdbylt_environment_file"
+      assert_includes contents, "config.symb_path = nil"
       assert_includes contents, "config.current_user { authenticated_user }"
       assert_includes contents, "user.respond_to?(:owner?) && user.owner?"
       assert_includes contents, "# config.category_options do"

@@ -29,6 +29,9 @@ module Crowdbylt
                    type: :boolean,
                    default: false,
                    desc: "Install even when the current-user method is not present yet."
+      class_option :symb_path,
+                   type: :string,
+                   desc: "Path to the symb directory for discovery."
 
       def validate_host_application
         return if defined?(Rails.root) && Rails.root
@@ -77,9 +80,30 @@ module Crowdbylt
       def print_next_steps
         say "CrowdBylt installer finished.", :green
         say "Review config/initializers/crowdbylt.rb and run bundle install if the gem dependency was just added.", :green
+        if discovered_symb_path
+          say "Symb path discovered: #{discovered_symb_path}", :yellow
+          say "Symb bridge default configured: #{symb_bridge_url}", :yellow
+        end
       end
 
       private
+
+      def discovered_symb_path
+        @discovered_symb_path ||= options[:symb_path] || find_symb_in_project
+      end
+
+      def find_symb_in_project
+        search_paths = [Rails.root, Rails.root.parent] rescue [Pathname.new(Dir.pwd), Pathname.new(Dir.pwd).parent]
+        search_paths.each do |path|
+          full_path = Pathname.new(path).join("symb")
+          return full_path.to_s if full_path.directory? && full_path.join("symb.sh").file?
+        end
+        nil
+      end
+
+      def symb_bridge_url
+        discovered_symb_path ? "http://127.0.0.1:8788" : nil
+      end
 
       def controller_exposes?(method_name)
         return false unless defined?(::ApplicationController)

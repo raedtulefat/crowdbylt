@@ -15,7 +15,8 @@ module Crowdbylt
                   :source_repositories,
                   :preview_command,
                   :preview_container_image,
-                  :environment_file_path
+                  :environment_file_path,
+                  :symb_path
 
     def initialize
       @project_name = "CrowdBylt"
@@ -32,6 +33,7 @@ module Crowdbylt
       @preview_command = nil
       @preview_container_image = nil
       @environment_file_path = nil
+      @symb_path = nil
       @current_user_resolver = nil
       @admin_predicate = nil
       @category_options_provider = nil

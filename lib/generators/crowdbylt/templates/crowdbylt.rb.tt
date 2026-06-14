@@ -9,12 +9,13 @@ Crowdbylt.configure do |config|
   config.builder_prompt_settings = {}
 
   # In-house pi-coding integration.
-  config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"]
+  config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"].presence || <%= symb_bridge_url.inspect %>
   config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]
   config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]
   config.preview_command = ENV["CROWDBYLT_PREVIEW_COMMAND"]
   config.preview_container_image = ENV["CROWDBYLT_PREVIEW_CONTAINER_IMAGE"]
   config.environment_file_path = crowdbylt_environment_file
+  config.symb_path = <%= discovered_symb_path.inspect %>
 
   config.current_user { <%= current_user_method %> }
   config.admin { |user| <%= admin_predicate %> }

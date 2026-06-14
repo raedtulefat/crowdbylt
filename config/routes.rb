@@ -1,5 +1,7 @@
 Crowdbylt::Engine.routes.draw do
   root "build_cards#index"
+  get "ai-agent/ping", to: "ai_agents#ping", as: :ai_agent_ping
+
   resources :cards, controller: :build_cards, only: %i[index new create show] do
     member do
       post :vote

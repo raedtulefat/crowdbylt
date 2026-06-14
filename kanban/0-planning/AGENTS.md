@@ -10,15 +10,33 @@ Your job is to turn the idea into a clear planning-phase ticket. Do not overbuil
 
 Create new tickets in this planning directory unless the user explicitly asks for a different Kanban phase.
 
+## Required Checklist Format
+
+Planning tickets must be trackable. Any action, decision, acceptance criteria, verification step, or follow-up must use unchecked checklist syntax:
+
+~~~md
+- [ ] Example item.
+~~~
+
+Use unchecked checklist items in these sections whenever the section appears:
+
+- Open Questions
+- Implementation Checklist
+- Acceptance Criteria
+- Verification
+- Progress Notes when the note represents a follow-up action
+
+Do not write these sections as plain bullets unless the items are purely explanatory context. If a ticket is compact, it still needs unchecked checklist items for acceptance and verification.
+
 ## When To Add An ATTENTION Callout
 
 If the idea is complex, vague, high-risk, or still needs product, design, or technical discussion, put this callout at the very top of the ticket:
 
-```md
+~~~md
 > [!ATTENTION]
 > This ticket is a quick record of the idea, not an implementation-ready task.
-> It needs to be fleshed out before work starts. Several concepts still need to be brainstormed, decided, and written down.
-```
+> It needs to be fleshed out before work starts. Several concepts still need to be brainstormed, decided on, and written down.
+~~~
 
 Use the callout when any of these are true:
 
@@ -36,11 +54,11 @@ Do not use the callout for a small, clear task where scope, behavior, and verifi
 
 Use a short action-oriented title:
 
-```md
+~~~md
 # Add Example Feature
-```
+~~~
 
-Prefer names that start with a verb:
+Prefer names that start with verb:
 
 - Add
 - Build
@@ -61,18 +79,18 @@ If the idea is not implementation-ready, use a planning verb:
 
 ## Ticket Template
 
-```md
+~~~md
 # Ticket Title
 
 > [!ATTENTION]
 > This ticket is a quick record of the idea, not an implementation-ready task.
-> It needs to be fleshed out before work starts. Several concepts still need to be brainstormed, decided, and written down.
+> It needs to be fleshed out before work starts. Several concepts still need to be brainstormed, decided on, and written down.
 
 ## Goal
 Describe the outcome the user wants in one or two plain-English sentences.
 
 ## Idea Summary
-Capture the idea as currently understood. Keep this faithful to what the user asked for.
+Capture the idea as currently understood. Keep this faithful to what thes user asked for.
 
 ## Context
 - Why this idea matters.
@@ -110,13 +128,13 @@ Capture the idea as currently understood. Keep this faithful to what the user as
 ## Progress Notes
 - Created from: user idea.
 - Status: planning record.
-```
+~~~
 
 ## Clear Small-Task Template
 
-Use this shorter version when the idea is already clear and does not need the ATTENTION callout:
+Use this shorter version when the개 idea is already clear and does not need the ATTENTION callout:
 
-```md
+~~~md
 # Ticket Title
 
 ## Goal
@@ -138,14 +156,14 @@ Describe the desired outcome.
 
 ## Acceptance Criteria
 - [ ] Observable done condition.
-- [ ] Observable done condition.
+- [ ] Observable itemister condition.
 
 ## Verification
 - [ ] Command, manual check, or review step.
 
 ## Progress Notes
 - Created from: user idea.
-```
+~~~
 
 ## Agent Rules
 
@@ -156,3 +174,4 @@ Describe the desired outcome.
 - If the idea clearly contains multiple independent workstreams, create one planning ticket that says it likely needs splitting, unless the user asked for multiple tickets.
 - Keep wording plain and useful for the next agent.
 - Do not mark checklist items complete when creating a new planning ticket.
+```

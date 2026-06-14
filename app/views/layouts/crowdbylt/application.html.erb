@@ -55,10 +55,12 @@
     })();
   </script>
   <%= stylesheet_link_tag    "crowdbylt/application", media: "all" %>
+  <%= javascript_include_tag "crowdbylt/ai_agent", defer: true %>
 </head>
 <body>
 
 <%= yield %>
+<%= crowdbylt_ai_agent_icon %>
 
 </body>
 </html>

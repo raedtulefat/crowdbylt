@@ -24,14 +24,10 @@ with this `I'm here and ready. How can I help you next?`
 
 just like my pi cli test i just did below
 
-i promoted ping and got this
+i prompted ping and got this
 ```
+ widget: Thinking...
 
- ping
-
-
- Thinking...
-
- I'm here and ready. How can I help you next?
+ response: I'm here and ready. How can I help you next?
 ```
 
