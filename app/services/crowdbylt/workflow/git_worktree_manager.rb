@@ -53,9 +53,15 @@ module Crowdbylt
         state.fetch("repositories").each do |key, repository|
           source_path = repository.fetch("source_path")
           branch = repository.fetch("branch")
+          base_branch = repository.fetch("base_branch")
           ensure_clean!(source_path)
-          run_git!(source_path, "checkout", repository.fetch("base_branch"))
-          run_git!(source_path, "merge", "--no-ff", branch, "-m", "#{message} (#{key})")
+          run_git!(source_path, "checkout", base_branch)
+          begin
+            run_git!(source_path, "merge", "--no-ff", branch, "-m", "#{message} (#{key})")
+          rescue Error
+            cleanup_merge_attempt(source_path, base_branch)
+            raise
+          end
           merged[key] = run_git!(source_path, "rev-parse", "HEAD")
         end
 
@@ -71,13 +77,14 @@ module Crowdbylt
         state.fetch("repositories").each do |key, repository|
           source_path = repository.fetch("source_path")
           ensure_clean!(source_path)
-          run_git!(source_path, "checkout", repository.fetch("base_branch"))
+          base_branch = repository.fetch("base_branch")
+          run_git!(source_path, "checkout", base_branch)
           begin
             run_git!(source_path, "merge", "--no-commit", "--no-ff", repository.fetch("branch"))
-            abort_merge(source_path)
           rescue Error
-            conflicts[key] = conflict_status(source_path, repository.fetch("base_branch"), repository.fetch("branch"))
-            abort_merge(source_path)
+            conflicts[key] = conflict_status(source_path, base_branch, repository.fetch("branch"))
+          ensure
+            cleanup_merge_attempt(source_path, base_branch)
           end
         end
 
@@ -209,6 +216,12 @@ module Crowdbylt
         run_git!(path, "merge", "--abort")
       rescue Error
         nil
+      end
+
+      def cleanup_merge_attempt(path, base_branch)
+        abort_merge(path)
+        run_git!(path, "reset", "--hard", base_branch)
+        run_git!(path, "checkout", base_branch)
       end
 
       def conflict_status(path, base_branch, branch)
