@@ -828,16 +828,17 @@ nav a:hover,
 
 .crowdbylt-env-settings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 30px;
 }
 
 .crowdbylt-env-setting {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
-  align-items: end;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
   min-width: 0;
+  align-content: start;
 }
 
 .crowdbylt-env-setting label,
@@ -858,6 +859,7 @@ nav a:hover,
 .crowdbylt-env-setting input[type="text"],
 .crowdbylt-env-setting input[type="password"] {
   min-width: 0;
+  width: 100%;
 }
 
 .crowdbylt-copy-value {
@@ -881,6 +883,8 @@ nav a:hover,
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
+  justify-self: start;
+  max-width: 100%;
 }
 
 .crowdbylt-copy-button svg {
@@ -1118,21 +1122,27 @@ textarea:focus {
 }
 
 .crowdbylt-ai-agent-icon-svg {
-  width: 32px;
-  height: 32px;
-  fill: currentColor;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .crowdbylt-ai-agent-tooltip {
   position: absolute;
   bottom: 72px;
   right: 0;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 48px));
+  max-width: 280px;
   background: var(--crowdbylt-panel);
   border: 1px solid var(--crowdbylt-border);
   border-radius: var(--crowdbylt-radius);
   padding: 12px 16px;
   box-shadow: 0 8px 16px var(--crowdbylt-menu-shadow);
-  max-width: 200px;
   z-index: 1001;
   display: none; /* Hidden by default, shown via JS or data-state */
 }
@@ -1147,8 +1157,10 @@ textarea:focus {
 }
 
 .crowdbylt-ai-agent-message {
+  display: block;
   font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.45;
   color: var(--crowdbylt-text);
 }
 
@@ -1168,4 +1180,3 @@ textarea:focus {
     transform: rotate(360deg);
   }
 }
-
