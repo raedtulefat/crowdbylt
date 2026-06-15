@@ -10,7 +10,7 @@ module Crowdbylt
         "REVIEW_GIT_CONFLICTS" => "Review the Git conflict status and summarize the safest resolution strategy.",
         "RESOLVE_GIT_CONFLICTS" => "Resolve the Git conflicts in the workspace. Leave the repository with no unmerged files.",
         "REVIEW_RELEASE_CANDIDATE" => "Review the release candidate merge context and decide whether it is safe to merge to main.",
-        "REVIEW_CODE" => "Review the code changes and decide whether they are ready to complete."
+        "REVIEW_CODE" => "Review the already-completed code changes and decide whether they are ready to complete. Do not implement, rewrite, or plan more changes during this review."
       }.freeze
 
       def build_prompt(card, prompt_mode:, workspace_root:)
@@ -78,6 +78,7 @@ module Crowdbylt
           "",
           "Task:",
           AGENT_TASKS.fetch(prompt_mode, AGENT_TASKS.fetch("REVIEW_CODE")),
+          review_mode?(prompt_mode) ? review_instructions : nil,
           "",
           "Output format:",
           "- Include a concise human-readable response.",
@@ -116,6 +117,21 @@ module Crowdbylt
 
       def build_feedback(card)
         card.build_feedback.presence || card.release_feedback.presence
+      end
+
+      def review_mode?(prompt_mode)
+        prompt_mode.to_s.start_with?("REVIEW_")
+      end
+
+      def review_instructions
+        [
+          "",
+          "Review rules:",
+          "- Treat this as a read-only review. Do not edit files.",
+          "- Inspect the existing workspace or git diff only if needed.",
+          "- Always end with the exact parseable block requested below.",
+          "- If the requested change is already present and no blocker is found, approve it."
+        ].join("\n")
       end
     end
   end
