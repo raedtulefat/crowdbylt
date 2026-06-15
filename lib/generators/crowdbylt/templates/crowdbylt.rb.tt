@@ -11,6 +11,8 @@ Crowdbylt.configure do |config|
   # In-house pi-coding integration.
   config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"].presence || <%= symb_bridge_url.inspect %>
   config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]
+  config.pi_coding_host_workspace_root = Rails.root.to_s
+  config.pi_coding_container_workspace_root = "/workspace"
   config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]
   config.preview_command = ENV["CROWDBYLT_PREVIEW_COMMAND"]
   config.preview_container_image = ENV["CROWDBYLT_PREVIEW_CONTAINER_IMAGE"]

@@ -11,6 +11,8 @@ module Crowdbylt
                   :pi_coding_api_key,
                   :pi_coding_timeout,
                   :pi_coding_client,
+                  :pi_coding_host_workspace_root,
+                  :pi_coding_container_workspace_root,
                   :worktree_root,
                   :source_repositories,
                   :preview_command,
@@ -28,6 +30,8 @@ module Crowdbylt
       @pi_coding_api_key = nil
       @pi_coding_timeout = 600
       @pi_coding_client = nil
+      @pi_coding_host_workspace_root = nil
+      @pi_coding_container_workspace_root = nil
       @worktree_root = nil
       @source_repositories = nil
       @preview_command = nil

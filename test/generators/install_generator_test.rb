@@ -39,6 +39,8 @@ class InstallGeneratorTest < Rails::Generators::TestCase
       assert_includes contents, 'ENV["DEMO_CROWDBYLT_CALLBACK_VALUE"]'
       assert_includes contents, 'config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"].presence || nil'
       assert_includes contents, 'config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]'
+      assert_includes contents, 'config.pi_coding_host_workspace_root = Rails.root.to_s'
+      assert_includes contents, 'config.pi_coding_container_workspace_root = "/workspace"'
       assert_includes contents, 'config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]'
       assert_not_includes contents, "CROWDBYLT_PI_COMMAND_PROJECT_ID"
       assert_not_includes contents, "CROWDBYLT_PI_COMMAND_ENDPOINT_PATH"

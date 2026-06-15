@@ -16,7 +16,7 @@ module Crowdbylt
         return custom_client.prompt(payload) if custom_client.respond_to?(:prompt)
         return custom_client.call(:prompt, payload) if custom_client.respond_to?(:call)
 
-        request_json(:post, "/prompts", payload)
+        request_json(:post, "/prompts", bridge_payload(payload))
       end
 
       def start_preview(payload)
@@ -24,7 +24,7 @@ module Crowdbylt
         return custom_client.start_preview(payload) if custom_client.respond_to?(:start_preview)
         return custom_client.call(:start_preview, payload) if custom_client.respond_to?(:call)
 
-        request_json(:post, "/previews", payload)
+        request_json(:post, "/previews", bridge_payload(payload))
       end
 
       def health
@@ -38,6 +38,30 @@ module Crowdbylt
       private
 
       attr_reader :configuration
+
+      def bridge_payload(payload)
+        return payload unless payload.is_a?(Hash)
+
+        mapped = payload.deep_dup
+        %w[workspace_root workspaceRoot].each do |key|
+          mapped[key] = bridge_workspace_root(mapped[key]) if mapped[key].present?
+        end
+        mapped
+      end
+
+      def bridge_workspace_root(path)
+        host_root = configuration.pi_coding_host_workspace_root.to_s.presence
+        container_root = configuration.pi_coding_container_workspace_root.to_s.presence
+        return path unless host_root && container_root
+
+        expanded_path = File.expand_path(path.to_s)
+        expanded_host_root = File.expand_path(host_root)
+        return container_root if expanded_path == expanded_host_root
+        return path unless expanded_path.start_with?("#{expanded_host_root}/")
+
+        suffix = expanded_path.delete_prefix(expanded_host_root)
+        File.join(container_root, suffix.delete_prefix("/"))
+      end
 
       def request_json(method, path, payload)
         base_url = configuration.pi_coding_base_url.to_s.strip
