@@ -10,6 +10,9 @@ module Crowdbylt
       end
 
       def call
+        json_response = parse_json_response
+        return json_response if json_response.present?
+
         {
           approved: approved,
           summary: value_for("summary"),
@@ -21,11 +24,30 @@ module Crowdbylt
 
       attr_reader :text
 
+      def parse_json_response
+        json_candidate = text[/```json\s*(.*?)\s*```/m, 1] || text[/(\{.*\})/m, 1]
+        return unless json_candidate
+
+        parsed = JSON.parse(json_candidate)
+        {
+          approved: boolean_value(parsed["approved"]),
+          summary: parsed["summary"].to_s.presence,
+          feedback: parsed["feedback"].to_s.presence
+        }.compact
+      rescue JSON::ParserError
+        nil
+      end
+
       def approved
         match = text.match(/approved:\s*(true|false)/i)
         return unless match
 
         match[1].casecmp("true").zero?
+      end
+
+      def boolean_value(value)
+        return true if value == true || value.to_s.downcase == "true"
+        return false if value == false || value.to_s.downcase == "false"
       end
 
       def value_for(name)
