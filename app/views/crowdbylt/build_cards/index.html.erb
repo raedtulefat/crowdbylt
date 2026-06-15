@@ -14,7 +14,7 @@
           <button type="button" class="crowdbylt-theme-toggle" data-crowdbylt-theme-toggle aria-pressed="false">Dark mode</button>
           <% if crowdbylt_admin? %>
             <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
-            <%= link_to "pi-coding Chat", admin_ai_agent_chat_path %>
+            <%= link_to "Ai Chat", Crowdbylt.configuration.ai_chat_url.presence || admin_ai_agent_chat_path, target: "_blank", rel: "noopener" %>
           <% end %>
         </div>
       </details>

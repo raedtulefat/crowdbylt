@@ -11,6 +11,7 @@ module Crowdbylt
                   :pi_coding_api_key,
                   :pi_coding_timeout,
                   :pi_coding_client,
+                  :ai_chat_url,
                   :pi_coding_host_workspace_root,
                   :pi_coding_container_workspace_root,
                   :worktree_root,
@@ -30,6 +31,7 @@ module Crowdbylt
       @pi_coding_api_key = nil
       @pi_coding_timeout = 600
       @pi_coding_client = nil
+      @ai_chat_url = "http://127.0.0.1:7681/"
       @pi_coding_host_workspace_root = nil
       @pi_coding_container_workspace_root = nil
       @worktree_root = nil

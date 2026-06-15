@@ -3,7 +3,7 @@
   <h1>CrowdBylt admin</h1>
   <p>
     <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
-    <%= link_to "pi-coding Chat", admin_ai_agent_chat_path %>
+    <%= link_to "Ai Chat", Crowdbylt.configuration.ai_chat_url.presence || admin_ai_agent_chat_path, target: "_blank", rel: "noopener" %>
   </p>
 
   <% lanes = [

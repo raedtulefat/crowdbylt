@@ -11,6 +11,7 @@ Crowdbylt.configure do |config|
   # In-house pi-coding integration.
   config.pi_coding_base_url = ENV["CROWDBYLT_PI_CODING_BASE_URL"]
   config.pi_coding_api_key = ENV["CROWDBYLT_PI_CODING_API_KEY"]
+  config.ai_chat_url = ENV["CROWDBYLT_AI_CHAT_URL"].presence || "http://127.0.0.1:7681/"
   config.worktree_root = ENV["CROWDBYLT_WORKTREE_ROOT"]
   config.preview_command = ENV["CROWDBYLT_PREVIEW_COMMAND"]
   config.preview_container_image = ENV["CROWDBYLT_PREVIEW_CONTAINER_IMAGE"]

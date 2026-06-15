@@ -15,6 +15,7 @@ class AdminIntegrationPromptTest < ActionDispatch::IntegrationTest
       config.callback_secret = "test-callback-value"
       config.pi_coding_base_url = nil
       config.pi_coding_api_key = nil
+      config.ai_chat_url = "http://127.0.0.1:7681/"
       config.worktree_root = "/tmp/crowdbylt-worktrees"
       config.preview_command = nil
       config.preview_container_image = nil
@@ -67,8 +68,10 @@ class AdminIntegrationPromptTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "CrowdBylt Settings"
     assert_includes response.body, "/crowdbylt/admin/ai-agent-integration"
-    assert_includes response.body, "pi-coding Chat"
-    assert_includes response.body, "/crowdbylt/admin/ai-agent-chat"
+    assert_includes response.body, "Ai Chat"
+    assert_includes response.body, "http://127.0.0.1:7681/"
+    assert_includes response.body, 'target="_blank"'
+    assert_not_includes response.body, "pi-coding Chat"
   end
 
   test "connection test reports missing pi-coding configuration" do

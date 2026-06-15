@@ -9,6 +9,7 @@ class AdminFlowTest < ActionDispatch::IntegrationTest
       config.current_user { Thread.current[:crowdbylt_test_user] }
       config.admin { |user| user&.admin }
       config.pi_coding_base_url = "http://pi-coding:8788"
+      config.ai_chat_url = "http://127.0.0.1:7681/"
       config.worktree_root = "/tmp/crowdbylt-worktrees"
     end
   end
@@ -57,7 +58,8 @@ class AdminFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Reviewing Changes"
     assert_includes response.body, "Awaiting Acceptance"
     assert_includes response.body, "CrowdBylt Settings"
-    assert_includes response.body, "pi-coding Chat"
+    assert_includes response.body, "Ai Chat"
+    assert_includes response.body, "http://127.0.0.1:7681/"
     assert_includes response.body, card.title
     assert_includes response.body, failed_card.title
     assert_includes response.body, "Queue"

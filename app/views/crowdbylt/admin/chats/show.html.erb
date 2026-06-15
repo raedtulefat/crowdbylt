@@ -4,7 +4,7 @@
     <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
   </nav>
 
-  <h1>pi-coding chat</h1>
+  <h1>Ai Chat</h1>
 
   <% if @error.present? %>
     <p role="alert"><%= @error %></p>
@@ -14,7 +14,7 @@
     <%= form_with url: admin_ai_agent_chat_path, method: :post, class: "crowdbylt-env-setting" do %>
       <label for="crowdbylt_admin_chat_message">Message</label>
       <%= text_area_tag :message, @message, id: "crowdbylt_admin_chat_message", rows: 10 %>
-      <%= submit_tag "Send to pi-coding" %>
+      <%= submit_tag "Send to AI" %>
     <% end %>
   </section>
 
