@@ -4,7 +4,7 @@
   <p>
     <%= link_to "CrowdBylt Settings", admin_ai_agent_integration_path %>
     <% ai_chat_url = Crowdbylt.configuration.respond_to?(:ai_chat_url) ? Crowdbylt.configuration.ai_chat_url : "http://127.0.0.1:7681/" %>
-    <%= link_to "Ai Chat", ai_chat_url.presence || admin_ai_agent_chat_path, target: "_blank", rel: "noopener" %>
+    <%= link_to "Ai Chat", ai_chat_url.presence || "http://127.0.0.1:7681/", target: "_blank", rel: "noopener" %>
   </p>
 
   <% lanes = [

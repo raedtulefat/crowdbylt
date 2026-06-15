@@ -72,6 +72,15 @@ class AdminIntegrationPromptTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "http://127.0.0.1:7681/"
     assert_includes response.body, 'target="_blank"'
     assert_not_includes response.body, "pi-coding Chat"
+    assert_not_includes response.body, "/crowdbylt/admin/ai-agent-chat"
+  end
+
+  test "internal admin chat page is not mounted" do
+    Thread.current[:crowdbylt_test_user] = User.new(1, true)
+
+    get "/crowdbylt/admin/ai-agent-chat"
+
+    assert_response :not_found
   end
 
   test "connection test reports missing pi-coding configuration" do

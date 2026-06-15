@@ -60,6 +60,7 @@ class AdminFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "CrowdBylt Settings"
     assert_includes response.body, "Ai Chat"
     assert_includes response.body, "http://127.0.0.1:7681/"
+    assert_not_includes response.body, "/crowdbylt/admin/ai-agent-chat"
     assert_includes response.body, card.title
     assert_includes response.body, failed_card.title
     assert_includes response.body, "Queue"
